@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donut Circle Sweet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FDF6EF;
+    --pink-blob:#F8D4DD;
+    --pink-blob-2:#FBE5EA;
+    --ink:#231711;
+    --pink-strong:#E8588E;
+    --pink-mid:#F2A6C2;
+    --dough:#E5AE6C;
+    --dough-dark:#C98A45;
+    --choc:#5A3320;
+    --choc-dark:#3E2113;
+    --lav:#E7D6EE;
+    --lav-dark:#C7A6D6;
+    --vanilla:#FBF0DD;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ---------- background blobs ---------- */
+  .blob{position:absolute; z-index:0; pointer-events:none;}
+  .blob-tl{
+    top:-180px; left:-220px; width:560px; height:560px;
+    background:var(--pink-blob);
+    border-radius:38% 62% 55% 45% / 45% 40% 60% 55%;
+  }
+  .blob-br{
+    bottom:-220px; right:-200px; width:600px; height:560px;
+    background:var(--pink-blob-2);
+    border-radius:62% 38% 45% 55% / 55% 45% 55% 45%;
+  }
+
+  /* ---------- layout shell ---------- */
+  .page{
+    position:relative;
+    max-width:1280px;
+    margin:0 auto;
+    padding:0 60px;
+    min-height:100vh;
+    overflow:hidden;
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:relative; z-index:5;
+    display:flex; align-items:center; justify-content:flex-end;
+    gap:34px;
+    padding:34px 0 0;
+    flex-wrap:wrap;
+  }
+  nav a{
+    text-decoration:none; color:var(--ink);
+    font-size:17px; font-weight:600;
+    position:relative;
+  }
+  nav .orders{display:flex; flex-direction:column; align-items:center; gap:2px;}
+  nav .orders svg{width:20px; height:18px;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; z-index:3;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:20px;
+    padding-top:50px;
+    min-height:640px;
+  }
+  .hero-copy{max-width:560px; position:relative;}
+  .squiggle{margin-bottom:6px;}
+  .squiggle svg{width:64px; height:48px;}
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:84px;
+    line-height:0.98;
+    margin:0;
+    letter-spacing:-1px;
+  }
+  .hero-copy p{
+    font-size:17px;
+    line-height:1.6;
+    color:#4a3c33;
+    max-width:430px;
+    margin:26px 0 0;
+  }
+  .heart-doodle{margin-top:30px;}
+  .heart-doodle svg{width:34px; height:30px;}
+
+  .duo-donuts{
+    position:relative;
+    width:240px; height:140px;
+    margin-top:6px;
+  }
+  .duo-donuts .donut{position:absolute;}
+  .duo-donuts .d1{width:120px; height:120px; left:0; bottom:0;}
+  .duo-donuts .d2{width:128px; height:128px; left:70px; bottom:18px;}
+
+  /* ---------- donut stack (hero right) ---------- */
+  .stack-wrap{
+    position:relative;
+    width:420px; height:560px;
+    flex-shrink:0;
+  }
+  .stack-wrap .donut{position:absolute;}
+
+  /* ---------- corner clusters ---------- */
+  .corner{position:absolute; z-index:2; pointer-events:none;}
+  .corner .donut{position:absolute;}
+
+  /* ---------- confetti dots ---------- */
+  .dot{position:absolute; border-radius:50%; z-index:1;}
+
+  /* ============ DONUT COMPONENT ============ */
+  .donut{ border-radius:50%; }
+  .donut .ring{
+    position:absolute; inset:0;
+    border-radius:50%;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%, transparent 0 32%, #000 34% 100%);
+            mask-image:radial-gradient(circle at 50% 50%, transparent 0 32%, #000 34% 100%);
+    overflow:hidden;
+  }
+  .donut .dough{
+    position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, var(--dough) 0%, var(--dough-dark) 78%);
+  }
+  .donut .icing{
+    position:absolute; inset:7% 7% 22% 7%;
+    border-radius:50% 50% 46% 46% / 55% 55% 45% 45%;
+  }
+  .donut .icing.pink{background:radial-gradient(circle at 35% 25%, #F783AC 0%, var(--pink-strong) 70%);}
+  .donut .icing.vanilla{background:radial-gradient(circle at 35% 25%, #FFF8EC 0%, var(--vanilla) 75%);}
+  .donut .icing.choc{background:radial-gradient(circle at 35% 25%, #6E4128 0%, var(--choc) 70%);}
+  .donut .icing.lav{background:radial-gradient(circle at 35% 25%, #F1E2F6 0%, var(--lav) 75%);}
+  .donut .drip{position:absolute; bottom:-6%; width:14%; height:24%; border-radius:0 0 50% 50%;}
+
+  .sprinkle{position:absolute; border-radius:2px;}
+  .nonpareil{position:absolute; border-radius:50%;}
+
+</style>
+</head>
+<body>
+
+<div class="blob blob-tl"></div>
+<div class="blob blob-br"></div>
+
+<div class="page">
+
+  <!-- NAV -->
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Shop</a>
+    <a href="#">Our story</a>
+    <a href="#">Custom</a>
+    <a class="orders" href="#">
+      Orders
+      <svg viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 21C12 21 1.5 14.5 1.5 7.6C1.5 4 4.2 1.5 7.4 1.5C9.4 1.5 11 2.6 12 4.2C13 2.6 14.6 1.5 16.6 1.5C19.8 1.5 22.5 4 22.5 7.6C22.5 14.5 12 21 12 21Z" stroke="#E8588E" stroke-width="2"/>
+      </svg>
+    </a>
+    <a href="#">Contect</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="squiggle">
+        <svg viewBox="0 0 70 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 40C20 10 35 45 50 15C55 5 60 8 62 18" stroke="#F2A6C2" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Donut<br>Circle Sweet</h1>
+      <p>Freshly baked, soft, and delicious! Treat yourself to our premium donuts and make your day special.</p>
+
+      <div class="heart-doodle">
+        <svg viewBox="0 0 34 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 28C17 28 2 18 2 9.5C2 4.5 6 1.5 10 1.5C13 1.5 15.5 3.2 17 6C18.5 3.2 21 1.5 24 1.5C28 1.5 32 4.5 32 9.5C32 18 17 28 17 28Z" stroke="#F2A6C2" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="duo-donuts">
+        <div class="donut d1" id="duo1"></div>
+        <div class="donut d2" id="duo2"></div>
+      </div>
+    </div>
+
+    <div class="stack-wrap" id="stack"></div>
+  </section>
+
+  <!-- corner decorative clusters -->
+  <div class="corner" style="top:-90px; right:-70px;" id="cornerTR"></div>
+  <div class="corner" style="top:130px; right:-110px;" id="cornerMR"></div>
+  <div class="corner" style="bottom:-90px; right:-90px;" id="cornerBR"></div>
+  <div class="corner" style="top:-60px; left:-120px;" id="cornerTL"></div>
+  <div class="corner" style="top:330px; left:-130px;" id="cornerML"></div>
+  <div class="corner" style="bottom:-90px; left:-110px;" id="cornerBL"></div>
+
+  <div id="confetti"></div>
+</div>
+
+<script>
+function donutEl(flavor, size, opts){
+  opts = opts || {};
+  const el = document.createElement('div');
+  el.className = 'donut';
+  el.style.width = size+'px';
+  el.style.height = size+'px';
+  if(opts.left!==undefined) el.style.left = opts.left+'px';
+  if(opts.top!==undefined) el.style.top = opts.top+'px';
+  if(opts.right!==undefined) el.style.right = opts.right+'px';
+  if(opts.bottom!==undefined) el.style.bottom = opts.bottom+'px';
+  if(opts.rotate!==undefined) el.style.transform = 'rotate('+opts.rotate+'deg)';
+  if(opts.z!==undefined) el.style.zIndex = opts.z;
+
+  const ring = document.createElement('div');
+  ring.className = 'ring';
+  const dough = document.createElement('div');
+  dough.className = 'dough';
+  const icing = document.createElement('div');
+  icing.className = 'icing ' + flavor;
+  ring.appendChild(dough);
+  ring.appendChild(icing);
+  el.appendChild(ring);
+
+  // toppings
+  if(flavor==='choc'){
+    for(let i=0;i<10;i++){
+      const s = document.createElement('div');
+      s.className='nonpareil';
+      s.style.width = s.style.height = (size*0.025)+'px';
+      s.style.background = ['#fff','#F2A6C2','#FFD166'][i%3];
+      s.style.left = (15+Math.random()*70)+'%';
+      s.style.top = (15+Math.random()*55)+'%';
+      el.appendChild(s);
+    }
+  } else if(flavor==='vanilla'){
+    for(let i=0;i<5;i++){
+      const s = document.createElement('div');
+      s.className='sprinkle';
+      s.style.width = (size*0.16)+'px';
+      s.style.height = (size*0.025)+'px';
+      s.style.background = '#5A3320';
+      s.style.left = (20+i*14)+'%';
+      s.style.top = (20+Math.random()*45)+'%';
+      s.style.transform = 'rotate(-28deg)';
+      el.appendChild(s);
+    }
+  } else if(flavor==='pink' || flavor==='lav'){
+    const colors = ['#FFD166','#5AC8E0','#7FD17F','#fff','#F2A6C2'];
+    for(let i=0;i<14;i++){
+      const s = document.createElement('div');
+      s.className='sprinkle';
+      s.style.width = (size*0.09)+'px';
+      s.style.height = (size*0.022)+'px';
+      s.style.background = colors[i%colors.length];
+      s.style.left = (12+Math.random()*70)+'%';
+      s.style.top = (12+Math.random()*55)+'%';
+      s.style.transform = 'rotate('+(Math.random()*360)+'deg)';
+      el.appendChild(s);
+    }
+  }
+  return el;
+}
+
+// hero duo donuts (small, below text)
+document.getElementById('duo1').replaceWith(donutEl('choc',120,{left:0,bottom:0,z:1}));
+document.getElementById('duo2').replaceWith(donutEl('pink',128,{left:70,bottom:18,z:2}));
+
+// hero stack
+const stack = document.getElementById('stack');
+[
+  ['pink',190,{top:0,left:90,z:5,rotate:-4}],
+  ['vanilla',195,{top:90,left:60,z:4,rotate:6}],
+  ['choc',180,{top:200,left:160,z:6,rotate:10}],
+  ['pink',195,{top:250,left:40,z:3,rotate:-8}],
+  ['lav',185,{top:360,left:90,z:2,rotate:4}],
+].forEach(([f,s,o])=> stack.appendChild(donutEl(f,s,o)));
+
+// corner clusters
+const cornerTR = document.getElementById('cornerTR');
+[['vanilla',190,{top:0,right:40,rotate:-10}],['choc',150,{top:160,right:0,rotate:8}]]
+  .forEach(([f,s,o])=>cornerTR.appendChild(donutEl(f,s,o)));
+
+const cornerMR = document.getElementById('cornerMR');
+[['pink',200,{top:0,right:30,rotate:-6}]]
+  .forEach(([f,s,o])=>cornerMR.appendChild(donutEl(f,s,o)));
+
+const cornerBR = document.getElementById('cornerBR');
+[['choc',200,{bottom:60,right:30,rotate:10}]]
+  .forEach(([f,s,o])=>cornerBR.appendChild(donutEl(f,s,o)));
+
+const cornerTL = document.getElementById('cornerTL');
+[['pink',190,{top:10,left:10,rotate:-12}],['vanilla',160,{top:170,left:0,rotate:8}]]
+  .forEach(([f,s,o])=>cornerTL.appendChild(donutEl(f,s,o)));
+
+const cornerML = document.getElementById('cornerML');
+[['vanilla',190,{top:0,left:20,rotate:-6}]]
+  .forEach(([f,s,o])=>cornerML.appendChild(donutEl(f,s,o)));
+
+const cornerBL = document.getElementById('cornerBL');
+[['pink',220,{bottom:40,left:30,rotate:6}]]
+  .forEach(([f,s,o])=>cornerBL.appendChild(donutEl(f,s,o)));
+
+// confetti dots scattered
+const confettiColors = ['#F2A6C2','#FFD166','#5AC8E0','#E8588E','#C98A45','#fff'];
+const confetti = document.getElementById('confetti');
+const page = document.querySelector('.page');
+for(let i=0;i<28;i++){
+  const d = document.createElement('div');
+  d.className='dot';
+  const s = 5+Math.random()*8;
+  d.style.width = d.style.height = s+'px';
+  d.style.background = confettiColors[i%confettiColors.length];
+  d.style.left = (Math.random()*100)+'%';
+  d.style.top = (Math.random()*100)+'%';
+  d.style.opacity = 0.85;
+  page.appendChild(d);
+}
+</script>
+
+</body>
+</html>
